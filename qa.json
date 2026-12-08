@@ -1,0 +1,20 @@
+{
+  "url" : "https://fhir.inera.se/ig/template/ImplementationGuide/inera.core.template",
+  "name" : "IneraCoreTemplate",
+  "title" : "Inera FHIR Implementation Guide Template",
+  "description" : "Mall för Ineras FHIR Implementation Guides.",
+  "status" : "draft",
+  "package-id" : "inera.core.template",
+  "ig-ver" : "2.3.0",
+  "date" : "Tue, 08 Dec, 2026 12:53:22 +0000",
+  "dateISO8601" : "2026-12-08T12:53:22+00:00",
+  "errs" : 4,
+  "warnings" : 2,
+  "hints" : 5,
+  "broken-links" : 3,
+  "suppressed-hints" : 1,
+  "suppressed-warnings" : 4,
+  "version" : "4.0.1",
+  "tool" : "6.0.0-snapshot1 (3)",
+  "maxMemory" : 517853992
+}
