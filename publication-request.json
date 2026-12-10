@@ -2,13 +2,13 @@
   "mode" : "milestone",
   "status" : "release",
   "sequence" : "Releases",
-  "desc" : "Övergång till IG Publishers officiella publiceringsläge.",
-  "first" : false,
-  "title" : "Inera FHIR Implementation Guide Template",
-  "category" : "National Base",
-  "introduction" : "Mall för Ineras FHIR Implementation Guides.",
-  "ci-build" : "https://inera-ab.github.io/IneraFHIRTemplate",
-  "registry-description" : "Mall för Ineras FHIR Implementation Guides.",
+  "desc" : "First publication.",
+  "first" : true,
+  "title" : "Region Stockholm FHIR Implementation Guide Template",
+  "category" : "Example",
+  "introduction" : "Template for Region Stockholm FHIR Implementation Guides.",
+  "ci-build" : "https://regionstockholm.github.io/<repo>",
+  "registry-description" : "FHIR Implementation Guide published by Region Stockholm.",
   "registry-country" : "se",
-  "registry-authority" : "Inera"
+  "registry-authority" : "Region Stockholm"
 }

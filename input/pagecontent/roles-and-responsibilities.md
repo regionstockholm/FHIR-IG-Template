@@ -18,4 +18,4 @@ Fr.o.m. FHIR R5 kan `CapabilityStatement` uttrycka denna typ av förväntningar 
 
 ---
 
-> **Vägledning för författare:** Referera till relevanta nationella föreskrifter eller RIVTA-tjänstekontrakt där det är tillämpligt.
+> **Vägledning för författare:** Referera till relevanta regionala och nationella föreskrifter, avtal och tjänstekontrakt där det är tillämpligt.

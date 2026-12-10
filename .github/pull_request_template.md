@@ -21,3 +21,4 @@
 - [ ] Post i `input/pagecontent/version-history.md`
 - [ ] Ny `desc` och rätt `mode` i `publication-request.json`
 - [ ] Beroenden låsta till publicerade versioner
+- [ ] Release-ZIP granskad och överförd till `regionstockholm/pub` efter releasen
