@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: "Region Stockholm FHIR (exempel)"
+    url: https://example.com/region-stockholm/fhir
+    about: "Platshållare för frågor om Region Stockholms FHIR-standarder. Ersätt med en riktig kontaktlänk."
+  - name: "Region Stockholm terminologi (exempel)"
+    url: https://example.com/region-stockholm/terminologi
+    about: "Platshållare för frågor om terminologi. Ersätt med en riktig kontaktlänk."
