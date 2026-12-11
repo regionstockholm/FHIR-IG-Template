@@ -1,8 +1,8 @@
-blank_issues_enabled: false
+blank_issues_enabled: true
 contact_links:
-  - name: Inera FHIR Landing Page
-    url: https://www.inera.se/fhir
-    about: Allmänna frågor om Ineras FHIR-standarder och konformitetskrav
-  - name: Inera Terminologitjänst
-    url: https://www.inera.se/tjanster/alla-tjanster-a-o/terminologitjanst-for-nationell-e-halsa/
-    about: Frågor om CodeSystems och ValueSets förvaltade av Inera
+  - name: "Region Stockholm FHIR (exempel)"
+    url: https://example.com/region-stockholm/fhir
+    about: "Platshållare för frågor om Region Stockholms FHIR-standarder. Ersätt med en riktig kontaktlänk."
+  - name: "Region Stockholm terminologi (exempel)"
+    url: https://example.com/region-stockholm/terminologi
+    about: "Platshållare för frågor om terminologi. Ersätt med en riktig kontaktlänk."

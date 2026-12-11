@@ -2,7 +2,7 @@
 
 *Ange ett namn som ringar in det avgränsade område som denna IG realiserar, t.ex. "Fasta kontakter" eller "Öppenvårdsemiss".*
 
-*Välj ett kort, stabilt och beskrivande namn som speglar informationsmängden eller API:ets syfte, snarare än projekt-, organisations- eller versionsnamn. Domännamnet (canonical URL) ska ligga under en långsiktigt förvaltad Inera-domän, `https://fhir.inera.se/ig/<namn>`, och ska inte innehålla versionsnummer eftersom versioner hanteras i FHIR-paketet och Implementation Guidens metadata. Använd samma namn konsekvent i paketnamn, repository, canonical URL och dokumentation för att underlätta identifiering och återanvändning."*
+*Välj ett kort, stabilt och beskrivande namn som speglar informationsmängden eller API:ets syfte, snarare än projekt-, organisations- eller versionsnamn. Bestäm canonical-URL:en tillsammans med den som förvaltar publiceringen. För publicering via Region Stockholms `pub`-repo används normalt `https://pub.regionstockholm.se/fhir/implementationguide/<namn>`. Canonical-URL:en ska inte innehålla versionsnummer. Använd samma namn i paket-id, repository, canonical-URL och dokumentation där det är lämpligt.*
 
 ---
 
@@ -14,7 +14,7 @@
 
 ### Syfte
 
-*Beskriv målet med denna IG. Förklara vilket problem den löser och hur den passar in i det bredare Inera- och e-hälsolandskapet. Hänvisa till nationella eller regionala program, standarder eller mandat som motiverat arbetet.*
+*Beskriv målet med denna IG, vilket problem den löser och hur den passar in i det regionala eller nationella sammanhanget. Hänvisa till relevanta program, standarder eller mandat.*
 
 ---
 
@@ -26,7 +26,7 @@
 
 ### Terminologi
 
-På [Inera Terminologitjänst](https://www.inera.se/tjanster/alla-tjanster-a-o/terminologitjanst-for-nationell-e-halsa/) finns alla refererade kodsystem och värdemängder som utvecklats av Inera.
+*Beskriv terminologikällorna som används, hur de förvaltas och var kodsystem och värdemängder kan hämtas.*
 
 ---
 
@@ -38,7 +38,7 @@ På [Inera Terminologitjänst](https://www.inera.se/tjanster/alla-tjanster-a-o/t
 
 ### Dokumentation
 
-Mer information om FHIR på Inera  finns [här](https://fhir.inera.se/). FHIR på Inera är en del av RIVTA – referensarkitekturen för svensk hälso- och sjukvård.
+*Länka till relevant FHIR-dokumentation och till de standarder eller styrande dokument som denna IG följer.*
 
 Information om hur denna IG förvaltas finns under [Om](about.html).
 

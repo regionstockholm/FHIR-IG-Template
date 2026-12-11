@@ -1,175 +1,94 @@
-# Förbereda en IG för publicering och göra en release
+# Förbereda en IG och skapa en release
 
-Den här sidan beskriver vad som måste göras i ett IG-repo innan den första publiceringen och vad som måste ändras inför varje release. Målet är att följande ska stämma överens:
+Den här sidan beskriver hur en Implementation Guide (IG) skapas från mallen, byggs och förbereds för publicering. Nuvarande releaseflöde är avsiktligt frikopplat från `regionstockholm/pub`: det läser eller skriver inte det repot. Publiceringsfilerna hämtas från en GitHub Release och förs över manuellt.
 
-- en version publicerad på `https://fhir.inera.se/ig/<namn>/<version>/` med releasebanner
-- versionshistoriken på `https://fhir.inera.se/ig/<namn>/history.html`
-- en git-tagg `<version>` på GitHub för varje publicerad version
-- IG:n i FHIR:s IG-register och paketet på packages.fhir.org
+## Så hänger delarna ihop
 
-Branchmodell, versionsformat och flödet beskrivs i [Versionshantering, brancher och releaser](versionshantering-och-release.md). En IG som redan har publicerats med det tidigare upplägget följer [Flytta en befintlig IG till publiceringsläget](flytta-befintlig-ig.md).
-
----
-
-## Så hänger det ihop
-
-| Begrepp | Var det bestäms | Kommentar |
+| Del | Plats | Funktion |
 |---|---|---|
-| Paket-id | `id` i `sushi-config.yaml` | Exakt tre delar: `inera.<domän>.<namn>` |
-| `<namn>` | Tredje delen av paket-id:t | Katalogen på fhir.inera.se. Måste vara unik bland Inera-IG:er |
-| `canonical` | `sushi-config.yaml` | `https://fhir.inera.se/ig/<namn>`. Ändras aldrig efter första releasen |
-| Version | `version` i `sushi-config.yaml` | Taggen måste vara identisk, utan `v` |
-| Releasebeskrivning | `publication-request.json` | `desc`, `mode`, `status` och `sequence` per release |
-| Versionshistorik | `package-list.json` i webbroten | Skrivs av IG Publisher. Finns inte i IG-repot |
+| IG-källkod och arbetsflöden | IG-repot, skapat från `regionstockholm/fhir-ig-template` | FSH, dokumentation, metadata, CI och releaseförberedelse |
+| Grafisk profil | `regionstockholm/fhir-graphic-profile` | Region Stockholms visuella utformning i IG Publisher |
+| Delade arbetsflöden | `regionstockholm/fhir-ig-workflows` | Återanvändbara Actions som anropas från IG-repot |
+| Förberedd release | GitHub Release i IG-repot | Versionsbyggd webbplats, FHIR-paket och publicerings-ZIP |
+| Avsedd webbpublicering | `regionstockholm/pub`, `docs/fhir/implementationguide/<namn>/` | Målet för ett separat manuellt överförings- och granskningssteg |
 
-När en releasetagg pushas gör `release.yml` följande:
+En ändring i själva mallen kopieras inte automatiskt till redan skapade IG-repon. Delade workflowändringar kan användas av alla IG-repon som anropar den uppdaterade workflow-versionen.
 
-1. Kontrollerar att taggen och `sushi-config.yaml` stämmer, att `publication-request.json` har en beskrivning och att versionen inte redan är publicerad.
-2. Fyller i `package-id`, `version` och `path` i `publication-request.json` från `sushi-config.yaml`.
-3. Bygger IG:n.
-4. Checkar ut webbroten (`ig/` på `gh-pages` i [inera-ab/fhir-portal](https://github.com/Inera-AB/fhir-portal)), men bara IG:ns egen katalog och de gemensamma filerna.
-5. Kör IG Publisher med `-go-publish`. Publishern bygger IG:n på nytt för publicering och:
-   - lägger versionen i `ig/<namn>/<version>/`
-   - kopierar en milestone-release till `ig/<namn>/`
-   - uppdaterar `package-list.json` och `history.html`
-   - skriver om bannern i tidigare versioner
-   - uppdaterar paket- och publiceringsflödena och `package-registry.json`
-   - lägger till IG:n i sin kopia av FHIR:s IG-register
-6. Pushar webbroten och uppdaterar IG-katalogen på `https://fhir.inera.se/ig/`.
-7. Sparar ändringen i IG-registret (`fhir-ig-list.diff`) och publiceringsloggen som artefakt.
+## Första gången: skapa och konfigurera IG-repot
 
-Branchbyggen publiceras bara till repots egna GitHub Pages.
+1. Skapa ett nytt repo från mallen med **Use this template**.
+2. Byt ut mallens identitet i `sushi-config.yaml`: `id`, `canonical`, `name`, `title`, `description` och eventuell kontaktinformation.
+3. Använd en stabil canonical-URL. För den avsedda publiceringsplatsen är mönstret `https://pub.regionstockholm.se/fhir/implementationguide/<namn>`. Samma `<namn>` används som mappnamn i `pub`. Bestäm URL:en innan första releasen eftersom den är en del av IG:ns identitet.
+4. Ändra raden `ig` i `ig.ini` så att filnamnet slutar med samma paket-id som `sushi-config.yaml`. Mallen pekar på Region Stockholms grafiska profil.
+5. Ersätt exempelprofilen och exempelinstansen i `input/fsh/`, fyll i sidorna i `input/pagecontent/` och anpassa menyn.
+6. Uppdatera länken till paketet i `input/pagecontent/downloads.md` och motsvarande förväntade QA-varning i `input/ignoreWarnings.txt`.
+7. Anpassa `publication-request.json`: `title`, `introduction`, `ci-build`, `desc`, `mode` och eventuella registry-metadata. Nuvarande releaseworkflow använder framför allt `desc` och `mode`; övriga fält förbereder metadata för framtida publiceringssteg.
+8. Kontrollera att `package-list.json` inte ligger i källrepot.
+9. Slå på GitHub Actions skrivbehörighet för repot och aktivera GitHub Pages från `gh-pages` / `(root)` efter första lyckade branchbygget.
+10. Skapa branchen `develop` från `main` om ni följer den rekommenderade branchmodellen.
 
----
+Anropen till delade workflows och releaseflödets setup-action använder `@v1`. Den versionstaggen måste finnas i `regionstockholm/fhir-ig-workflows` innan Actions-anropen kan köras. Den grafiska profilen pekar i nuläget på `main`; byt till en versionsreferens när en sådan finns.
 
-## Förberedelser inför första publiceringen
+## Vardagligt arbetsflöde
 
-Görs en gång per IG-repo. Kolumnen *Mallen* anger vad mallen redan sköter.
+1. Skapa en feature-branch från `develop` och pusha ändringar.
+2. `validate.yml` kör SUSHI. `publish.yml` bygger guiden och publicerar branchbygget till IG-repots egna GitHub Pages.
+3. Öppna en pull request. `pr-qa.yml` bygger IG:n och lämnar en QA-sammanfattning som kommentar. Läs rapporten; jobbets status ensam ersätter inte granskningen.
+4. Merga först när ändringen, QA-resultatet och eventuella nya varningar har granskats. När en branch tas bort rensar `cleanup.yml` dess Pages-katalog.
 
-| # | Steg | Mallen |
-|---|---|---|
-| 1 | Skapa repot med **Use this template** på IneraFHIRTemplate. | Workflows, Inera-grafik, sidstruktur och QA följer med |
-| 2 | Fyll i `sushi-config.yaml` (se nedan). | Nej |
-| 3 | Sätt `ig = fsh-generated/resources/ImplementationGuide-<id>.json` i `ig.ini`, med samma `id` som i `sushi-config.yaml`. | Nej. Missas lätt, och då hittar IG Publisher ingen IG |
-| 4 | Fyll i `publication-request.json` för första releasen (se nedan) med `"first": true`. | Filen finns med mallens värden |
-| 5 | Ta bort raderna `with:` och `package-feed: false` i `.github/workflows/release.yml`. Mallen håller sig själv utanför FHIR:s paketregister med dem, men IG:ns paket ska nå packages.fhir.org. | Kommentar i filen |
-| 6 | Töm `input/pagecontent/version-history.md` på mallens poster. Posterna skrivs som `### [X.Y.Z] — ÅÅÅÅ-MM-DD` med `####`-avsnitt, under sidtiteln. | Mallens poster visar formatet |
-| 7 | Byt länken till paketet i `input/pagecontent/downloads.md` till `https://fhir.inera.se/ig/<namn>/package.tgz`, och motsvarande rad i `input/ignoreWarnings.txt`. | Nej |
-| 8 | Ge varje profil en egen version med `* ^version = "x.y.z"` om profilerna ska versionshanteras separat. | Exempelprofilen visar hur |
-| 9 | Slå på GitHub Pages för branchbyggen: Settings → Pages → *Deploy from a branch* → `gh-pages` / `(root)`. | Nej |
-| 10 | Ge Actions skrivrättighet: Settings → Actions → General → **Read and write permissions**. | Nej |
-| 11 | Ge repot åtkomst till publiceringsappen: be en ägare av organisationen lägga till repot under *Repository access* för organisationshemligheterna `FHIR_PORTAL_APP_ID` och `FHIR_PORTAL_APP_KEY` (organisationens Settings → Secrets and variables → Actions). Workflows hämtar med dem en kortlivad token från organisationens GitHub App. Repot behöver ingen egen hemlighet. | Workflows använder dem automatiskt |
-| 12 | Skapa branchen `develop` från `main`. | Nej |
-
-Webbroten på fhir.inera.se, flödena och layoutregeln är gemensamma för alla Inera-IG:er och redan uppsatta. De beskrivs i [fhir-portals README](https://github.com/Inera-AB/fhir-portal).
-
-### `sushi-config.yaml`
-
-| Fält | Exempel | Kommentar |
-|---|---|---|
-| `id` | `inera.lab.laboratory` | Exakt tre delar. Samma värde i `ig.ini` |
-| `canonical` | `https://fhir.inera.se/ig/laboratory` | `https://fhir.inera.se/ig/<namn>` |
-| `name` | `IneraLaboratory` | PascalCase, inga mellanslag |
-| `title` | `"Inera Laboratoriesvar"` | Visas i IG:n och i katalogen på fhir.inera.se |
-| `description` | `"FHIR-profiler för laboratoriesvar."` | Visas i katalogen |
-| `version` | `0.1.0` | Versionen som nästa release får |
-| `status` | `draft` | Ändras när IG:n mognar |
-| `fhirVersion` | `4.0.1` | Ett repo per FHIR-basversion |
-
-### `publication-request.json` för första releasen
-
-```json
-{
-  "mode" : "milestone",
-  "status" : "release",
-  "sequence" : "Releases",
-  "desc" : "Första publicerade versionen.",
-  "first" : true,
-  "title" : "Inera Laboratoriesvar",
-  "category" : "National Base",
-  "introduction" : "En rad om IG:n, visas på historiksidan.",
-  "ci-build" : "https://inera-ab.github.io/<repo>",
-  "registry-description" : "En rad om IG:n, för FHIR:s IG-register.",
-  "registry-country" : "se",
-  "registry-authority" : "Inera"
-}
-```
-
-`package-id`, `version` och `path` fylls i av workflowen. Sätt `"first": false` efter första releasen.
-
-### Registrering
-
-- **IG-katalogen på fhir.inera.se** fylls i automatiskt vid första releasen.
-- **FHIR:s IG-register:** skicka en PR till [FHIR/ig-registry](https://github.com/FHIR/ig-registry) med ändringen från artefakten `fhir-ig-list.diff`.
-- **packages.fhir.org** hämtar paketet från Ineras paketflöde. Ingenting behöver registreras per IG. Flödet är inte registrerat än, utan registreras en gång för hela Inera när den första riktiga IG:n publiceras.
-
-### Kontroll innan första releasen
-
-- [ ] `id` är samma i `sushi-config.yaml` och `ig.ini`, och har tre delar
-- [ ] `canonical` är `https://fhir.inera.se/ig/<namn>`
-- [ ] `<namn>` är inte redan använt på `https://fhir.inera.se/ig/`
-- [ ] Repot har ingen `package-list.json`
-- [ ] Bygget på `main` är grönt och syns på `https://inera-ab.github.io/<repo>/`
-- [ ] Repot har åtkomst till organisationshemligheterna `FHIR_PORTAL_APP_ID` och `FHIR_PORTAL_APP_KEY`
-- [ ] En testpublicering har gått igenom (se nedan)
-
----
+Branchbyggen publiceras bara på IG-repots egna Pages, normalt `https://regionstockholm.github.io/<repo>/` för `main` och under `branches/` för övriga brancher. De publiceras inte till `pub`.
 
 ## Inför varje release
 
-### Vad som måste ändras
+Gör följande ändringar på den branch och commit som ska släppas:
 
-| Var | Vad | Vem |
-|---|---|---|
-| `sushi-config.yaml` | `version: X.Y.Z` | För hand |
-| `input/pagecontent/version-history.md` | Ny post `### [X.Y.Z] — ÅÅÅÅ-MM-DD` med ändringarna i `####`-avsnitt | För hand |
-| `publication-request.json` | `desc` för den här releasen, och `mode` | För hand |
-| `sushi-config.yaml`, `dependencies` | Låsta till publicerade versioner, aldrig `current` | För hand |
-| Profiler som ändrats | `* ^version` enligt konventionen för semver | För hand |
-| Git-tagg | `X.Y.Z` på release-commiten, utan `v` | För hand |
-| Versionshistorik, flöden, IG-register | — | IG Publisher, via `release.yml` |
+| Fil | Ändring |
+|---|---|
+| `sushi-config.yaml` | Sätt den nya `version`. |
+| `input/pagecontent/version-history.md` | Lägg till versionsnummer, datum och ändringar. |
+| `publication-request.json` | Ange en ny `desc` och rätt `mode`: `milestone` eller `working`. |
+| `sushi-config.yaml`, `dependencies` | Lås beroenden till publicerade versioner; använd inte `current` i en release. |
+| Profiler i FSH | Uppdatera profilernas `^version` enligt den versionspolicy IG:n använder. |
 
-### Steg för steg
+Kör **Actions → Prepare IG release → Run workflow** på en branch för att skapa granskningsbara workflow-artefakter utan att skapa en GitHub Release.
 
-1. **Välj version** enligt semver-konventionen. `fix` ger patch, `feat` ger minor och en brytande ändring ger major.
-2. **Räkna upp versionen** i en PR på branchen som ska releasas (`main`, eller `support/<M>.x` för en patch): `version` i `sushi-config.yaml` och en post i `version-history.md`. Avsnittet *Inför release* i PR-mallen är checklistan.
-3. **Uppdatera `publication-request.json`** i samma PR: en ny `desc` och rätt `mode` (`milestone`, eller `working` för en release candidate eller en patch på en äldre major).
-4. **Kontrollera** att CI och IG Publisher QA är gröna på release-commiten.
-5. **Testpublicera (rekommenderas):** Actions → *Publish release* → *Run workflow* på branchen. Resultatet hamnar i [inera-ab/fhir-portal-test](https://github.com/Inera-AB/fhir-portal-test) och kan granskas på `https://inera-ab.github.io/fhir-portal-test/ig/<namn>/`. Länkarna där pekar på fhir.inera.se, eftersom canonical är densamma.
-6. **Tagga och pusha.** Taggen ska vara exakt versionen i `sushi-config.yaml`:
-   ```
-   git fetch origin
-   git tag -a X.Y.Z -m "X.Y.Z" origin/main
-   git push origin X.Y.Z
-   ```
-7. **Följ körningen** under Actions → *Publish release*.
-8. **Verifiera:**
-   - [ ] `https://fhir.inera.se/ig/<namn>/X.Y.Z/` visar IG:n med bannern *"(vX.Y.Z: Release) … current published version"*
-   - [ ] `https://fhir.inera.se/ig/<namn>/history.html` listar versionen
-   - [ ] En tidigare version har bannern *"The current version which supersedes this version is X.Y.Z"*
-   - [ ] Katalogen på `https://fhir.inera.se/ig/` visar den nya versionen
-9. **Skicka PR till FHIR/ig-registry** med ändringen från artefakten `fhir-ig-list.diff`.
+## Skapa den versionerade GitHub-releasen
 
-### Om något går fel
+Taggen måste exakt motsvara `version` i `sushi-config.yaml`, utan prefixet `v`:
 
-| Symtom | Orsak | Åtgärd |
-|---|---|---|
-| *Tag X does not match version Y in sushi-config.yaml* | Versionen räknades inte upp före taggningen | Ta bort taggen (`git push origin :refs/tags/X`), rätta versionen och tagga igen |
-| *publication-request.json has no desc* eller *desc … is the same as for an earlier version* | Beskrivningen saknas eller är kvar från förra releasen | Skriv en ny `desc` och tagga igen |
-| *X is already published* | Versionen finns redan i webbroten | Publicera aldrig om en version. Gör en ny patchversion |
-| *No token for inera-ab/fhir-portal* | Repot har inte åtkomst till organisationshemligheterna `FHIR_PORTAL_APP_ID` och `FHIR_PORTAL_APP_KEY` | Be en ägare av organisationen lägga till repot under *Repository access* för hemligheterna, och kör om |
-| *Bad credentials*, *403* eller *Permission denied* vid push | Publiceringsappen är inte installerad på webbrepot, eller saknar *Contents: Read and write* | Be en ägare av organisationen kontrollera appens installation och behörighet, och kör om |
-| Publishern stoppar med *depends on … current* | Ett beroende pekar på `current` | Lås beroendet till en publicerad version |
-| Publishern stoppar med *Increase in Errors/Warnings/Hints* | Publiceringsbygget gav fler fel än det första bygget, oftast på grund av terminologiservern | Kör om. Kvarstår felet, rätta det i IG:n |
-| Körningen misslyckades före steget *Push web root* | — | Ingenting har ändrats i webbroten. Rätta och kör om |
-| Taggen finns men ingen release startade | Taggen skapades av en GitHub Action, och sådana taggar startar inga workflows | Kör *Publish release* manuellt på taggen: *Use workflow from* → *Tags* → `X.Y.Z`. En körning på en tagg publicerar till fhir.inera.se, en körning på en branch till testwebbroten |
+```bash
+git fetch origin
+git tag -a 1.0.0 -m "1.0.0"
+git push origin 1.0.0
+```
 
----
+Taggen startar `release.yml`, som:
 
-## Kända begränsningar
+1. kontrollerar att tagg och versionsnummer stämmer, att `publication-request.json` har en beskrivning och att `package-list.json` saknas;
+2. kör SUSHI och IG Publisher;
+3. paketerar den genererade webbplatsen med sökvägar under `docs/fhir/implementationguide/<namn>/`;
+4. skapar en GitHub Release i IG-repot med webb-ZIP, `.tgz`-paket och behandlad `publication-request.json`.
 
-- **Bannern och historiksidan är på engelska.** Texten skrivs av IG Publisher och följer inte IG:ns språk.
-- **Ingen content negotiation.** fhir.inera.se ligger på GitHub Pages. En resurs canonical-adress skickar vidare till resursens HTML-sida, men ett anrop med `Accept: application/fhir+json` får inte JSON. Maskiner hämtar JSON-filen direkt eller använder paketet.
-- **Storleken.** GitHub Pages tillåter högst 1 GB för hela fhir.inera.se. Varje release tar ungefär dubbla IG-storleken, eftersom den senaste versionen även kopieras till IG:ns rot.
-- **`technical-correction`** kräver mallen `tech-correction.template.html` i webbrotens `templates/`. Den är inte uppsatt än.
-- **"source id Unknown (todo)"** i flödena är en funktion som inte är färdig i IG Publisher.
+Vid `mode: milestone` innehåller ZIP-filen både `.../<namn>/<version>/` och en kopia i `.../<namn>/`, tänkt för den aktuella versionen på IG:ns rot. Vid `mode: working` innehåller den bara versionskatalogen. I båda fallen ändras ingenting i `pub` av Actions.
+
+## Manuell överföring till `pub`
+
+Efter att GitHub-releasen har skapats:
+
+1. Ladda ner `<paket-id>-<version>-publication.zip` från releasen.
+2. Packa upp den från roten av en checkout av `regionstockholm/pub`.
+3. Granska filerna under `docs/fhir/implementationguide/<namn>/`.
+4. Skicka in ändringarna enligt `pub`-repots gransknings- och mergeprocess. Om du saknar skrivrättighet, be en ägare/förvaltare av repot att granska och föra in dem.
+
+Detta steg publicerar endast de statiska filer som finns i ZIP-filen. Den nuvarande releaseworkflowen skapar eller uppdaterar inte `package-list.json`, `history.html`, en katalogsida eller FHIR:s externa IG-register. Versionshistorik och kataloghantering behöver lösas separat innan flera releaser har lagts till. Det långsiktiga målet är att automatisera publiceringen till `pub`, när åtkomst och förvaltningsansvar är ordnade.
+
+## Felsökning
+
+| Symtom | Trolig orsak och åtgärd |
+|---|---|
+| Taggen matchar inte versionen | Uppdatera `sushi-config.yaml` och tagga rätt commit med exakt samma versionssträng. |
+| Saknar `desc` eller felaktigt `mode` | Lägg till en kort beskrivning och använd `milestone` eller `working`. |
+| Publisher hittar inte ImplementationGuide | Kontrollera att `ig.ini` pekar på den genererade fil som motsvarar `id` i `sushi-config.yaml`. |
+| Länk till package.tgz ger varning | Kontrollera canonical-URL, länken i `downloads.md` och den förväntade varningen i `ignoreWarnings.txt`. |
+| Action kan inte hitta `@v1` | Säkerställ att `v1` finns i `regionstockholm/fhir-ig-workflows`. |
+| Builden lyckas men ingen publik version syns | GitHub Release är bara förberedd. Överför och merga ZIP-innehållet i `pub` separat. |

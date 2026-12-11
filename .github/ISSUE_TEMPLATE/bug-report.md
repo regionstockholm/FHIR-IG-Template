@@ -5,7 +5,7 @@ labels: bug
 ---
 
 **FHIR-resurstyp**
-<!-- Vilken profil eller resurs gäller det? t.ex. IneraPatient, StructureDefinition-IneraPatient -->
+<!-- Vilken profil eller resurs gäller det? t.ex. ExamplePatient, StructureDefinition-ExamplePatient -->
 
 **Aktuellt beteende**
 <!-- Vad definierar IG:n idag, eller vad rapporterar validatorn? Klistra gärna in felmeddelandet. -->
@@ -25,4 +25,4 @@ Klistra in valideringsfel här
 ```
 
 **Referenser**
-<!-- Länkar till FHIR R4-specifikationen, FHIR Validator, relevantnationell dokumentation. -->
+<!-- Länkar till FHIR-specifikationen, FHIR Validator och relevant dokumentation. -->

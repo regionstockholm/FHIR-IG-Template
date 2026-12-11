@@ -10,4 +10,4 @@ permissions:
 
 jobs:
   qa:
-    uses: Inera-AB/fhir-ig-workflows/.github/workflows/pr-qa.yml@v1
+    uses: regionstockholm/fhir-ig-workflows/.github/workflows/pr-qa.yml@v1
